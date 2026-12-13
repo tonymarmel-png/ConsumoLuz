@@ -25,7 +25,7 @@
       <div class="flex items-center gap-3">
         <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold text-xl">⚡</div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Panel de Consumo Eléctrico y Fotovoltaico</h1>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Panel de Consumo Eléctrico y Simulación de Batería</h1>
           <p class="text-xs text-slate-400" id="subtitleStatus">Cargando datos...</p>
         </div>
       </div>
@@ -165,11 +165,11 @@
     </section>
 
     <!-- Tarjetas de Acumulados (KPIs) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="card p-5 border-l-4 border-l-blue-600">
         <p class="text-xs font-semibold uppercase text-slate-500">Consumo Acumulado</p>
         <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiConsumo">0,00 kWh</p>
-        <p class="text-xs text-slate-500 mt-1" id="kpiConsumoSub">Media: 0,00 kWh/h</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiConsumoSub">Media: 0,000 kWh/registro</p>
       </div>
 
       <div class="card p-5 border-l-4 border-l-emerald-500">
@@ -181,13 +181,60 @@
       <div class="card p-5 border-l-4 border-l-amber-500">
         <p class="text-xs font-semibold uppercase text-slate-500">Importe Acumulado (€)</p>
         <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiEuros">0,00 €</p>
-        <p class="text-xs text-slate-500 mt-1" id="kpiEurosSub">Precio medio: 0,000 €/kWh</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiEurosSub">Coste medio: 0,0000 €/kWh</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-teal-600">
+        <p class="text-xs font-semibold uppercase text-slate-500">Batería Suficiente PUNTA</p>
+        <p class="text-2xl font-extrabold text-teal-700 mt-1" id="kpiBatSuficiente">0 / 0 días</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiBatSuficienteSub">4,50 kWh útiles (5 kWh -10%)</p>
       </div>
 
       <div class="card p-5 border-l-4 border-l-indigo-500">
         <p class="text-xs font-semibold uppercase text-slate-500">Registros Horarios</p>
         <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiRegistros">0</p>
         <p class="text-xs text-slate-500 mt-1" id="kpiRangoFechas">—</p>
+      </div>
+    </section>
+
+    <!-- Simulación Financiera y de Amortización de Batería (5 kWh, -10% pérdidas) -->
+    <section class="card p-5 border-t-4 border-t-teal-600 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Viabilidad y Amortización — Batería 5,00 kWh (-10 % pérdidas = 4,50 kWh útiles)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Carga en VALLE (00:00–07:59, 0,104244 €/kWh) para cubrir PUNTA (0,235059 €/kWh) y sobrante en LLANO (0,145653 €/kWh) en días laborables no festivos (IEE 5,11 % + IVA 21 %)
+          </p>
+        </div>
+        <span class="text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded">
+          Potencia fija 5,5 kW · Contador 0,80 € · Bono 0,38 € (sin cambio)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Ahorro en Filtro Actual</p>
+          <p class="text-xl font-extrabold text-emerald-700 mt-1" id="simAhorroFiltro">0,00 €</p>
+          <p class="text-xs text-slate-500 mt-1" id="simKwhCubiertos">0,00 kWh PUNTA cubiertos</p>
+        </div>
+
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Ahorro Anual Estimado</p>
+          <p class="text-xl font-extrabold text-slate-900 mt-1" id="simAhorroAnual">0,00 €/año</p>
+          <p class="text-xs text-slate-500 mt-1" id="simAhorroMedioDia">Media: 0,000 €/día laborable</p>
+        </div>
+
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Amortización (1.199 € base)</p>
+          <p class="text-xl font-extrabold text-indigo-700 mt-1" id="simAmortBase">—</p>
+          <p class="text-xs text-slate-500 mt-1" id="simAmortBaseSub">Frente a garantía habitual ~10 años</p>
+        </div>
+
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Amortización (1.299 € c/ Meter)</p>
+          <p class="text-xl font-extrabold text-amber-700 mt-1" id="simAmortMeter">—</p>
+          <p class="text-xs text-slate-500 mt-1" id="simAmortMeterSub">Incluye control automático</p>
+        </div>
       </div>
     </section>
 
@@ -259,10 +306,15 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-sm font-bold text-slate-800">Reporte Diario (según filtros aplicados)</h3>
             <span id="dailyAlertCount" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">0 días &gt; 4 kWh</span>
+            <span id="dailyBatteryCount" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">0 días batería suficiente PUNTA</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5" id="dailyReportSubtitle">Consumo acumulado por día en el rango filtrado (resaltado en rojo &gt; 4,00 kWh)</p>
+          <p class="text-xs text-slate-500 mt-0.5" id="dailyReportSubtitle">Consumo acumulado por día · Batería 5 kWh (-10% = 4,50 kWh útiles) en L–V no festivos para PUNTA</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-emerald-800 cursor-pointer select-none">
+            <input type="checkbox" id="chkOnlyBatterySufficient" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Solo batería suficiente PUNTA</span>
+          </label>
           <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
             <input type="checkbox" id="chkOnlyOver4" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
             <span>Solo días &gt; 4 kWh</span>
@@ -286,6 +338,8 @@
               <th class="py-2.5 px-3 font-semibold text-right">Punta (kWh)</th>
               <th class="py-2.5 px-3 font-semibold text-right">Excedentes FV (kWh)</th>
               <th class="py-2.5 px-3 font-semibold text-right">Importe (€)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Ahorro Bat. (€)</th>
+              <th class="py-2.5 px-3 font-semibold text-center">Batería PUNTA (4,50 kWh)</th>
               <th class="py-2.5 px-3 font-semibold text-center">Estado</th>
             </tr>
           </thead>
@@ -331,7 +385,6 @@
   </main>
 
   <script>
-    // Metadatos por defecto
     const DEFAULT_META = {
       cups: ['ES0022000008159776MF1P', 'ES0021000007385999YY'],
       inst: ['Madrid', 'Mascaraque'],
@@ -340,6 +393,104 @@
       periodos: ['VALLE', 'LLANO', 'PUNTA'],
       updated: ''
     };
+
+    // Parámetros de batería y tarifa (con IEE 5,11% e IVA 21%)
+    const FACTOR_IMP = 1.0511 * 1.21;
+    const TARIFA_CON_IMP = {
+      valle: 0.081964 * FACTOR_IMP,
+      llano: 0.114522 * FACTOR_IMP,
+      punta: 0.184819 * FACTOR_IMP
+    };
+
+    const BATTERY_CONFIG = {
+      capacidadNominalKwh: 5.0,
+      perdidas: 0.10,
+      utilMaxKwh: 5.0 * (1 - 0.10), // 4.50 kWh útiles descargables
+      precioBaseEur: 1199,
+      precioConMeterEur: 1299
+    };
+
+    // Festivos nacionales en España (MMDD) + festivos nacionales móviles (Viernes Santo)
+    const FESTIVOS_NACIONALES_FIJOS = new Set([
+      '01-01', // Año Nuevo
+      '01-06', // Epifanía del Señor
+      '05-01', // Fiesta del Trabajo
+      '08-15', // Asunción de la Virgen
+      '10-12', // Fiesta Nacional de España
+      '11-01', // Todos los Santos
+      '12-06', // Día de la Constitución Española
+      '12-08', // Inmaculada Concepción
+      '12-25'  // Natividad del Señor
+    ]);
+
+    const FESTIVOS_NACIONALES_MOVILES = new Set([
+      '2022-04-15',
+      '2023-04-07',
+      '2024-03-29',
+      '2025-04-18',
+      '2026-04-03',
+      '2027-03-26'
+    ]);
+
+    function esLaborableNacional(fechaISO) {
+      if (!fechaISO || fechaISO.length < 10) return false;
+      const [y, m, d] = fechaISO.slice(0, 10).split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dayOfWeek = dt.getUTCDay(); // 0=Dom, 6=Sab
+      if (dayOfWeek === 0 || dayOfWeek === 6) return false;
+      if (FESTIVOS_NACIONALES_FIJOS.has(fechaISO.slice(5, 10))) return false;
+      if (FESTIVOS_NACIONALES_MOVILES.has(fechaISO.slice(0, 10))) return false;
+      return true;
+    }
+
+    function getPeriodoHorario(fechaISO, horaNum) {
+      if (!esLaborableNacional(fechaISO)) return 0; // VALLE 24h en festivos nacionales y fines de semana
+      if ((horaNum >= 10 && horaNum <= 13) || (horaNum >= 18 && horaNum <= 21)) return 2; // PUNTA
+      if ((horaNum >= 8 && horaNum <= 9) || (horaNum >= 14 && horaNum <= 17) || (horaNum >= 22 && horaNum <= 24)) return 1; // LLANO
+      return 0; // VALLE (00:00 a 07:59)
+    }
+
+    // Simula el día: prioridad a cubrir PUNTA y, si queda capacidad útil del día (hasta 4,50 kWh), cubrir LLANO
+    function simulateBatteryForDay(fechaISO, puntaKwh, llanoKwh) {
+      const laborable = esLaborableNacional(fechaISO);
+      if (!laborable) {
+        return {
+          laborable: false,
+          suficiente: false,
+          estado: 'VALLE_24H',
+          kwhCubiertosPunta: 0,
+          kwhCubiertosLlano: 0,
+          kwhRestantesPunta: 0,
+          ahorroEur: 0
+        };
+      }
+
+      const cubiertosPunta = Math.min(puntaKwh, BATTERY_CONFIG.utilMaxKwh);
+      const restanteCapacidad = Math.max(0, BATTERY_CONFIG.utilMaxKwh - cubiertosPunta);
+      const cubiertosLlano = Math.min(llanoKwh, restanteCapacidad);
+      const descargaUtilTotal = cubiertosPunta + cubiertosLlano;
+
+      // Energía cargada en VALLE necesaria para entregar descargaUtilTotal con 10% de pérdidas
+      const cargaValleKwh = descargaUtilTotal / (1 - BATTERY_CONFIG.perdidas);
+
+      const ahorroBruto =
+        (cubiertosPunta * TARIFA_CON_IMP.punta) +
+        (cubiertosLlano * TARIFA_CON_IMP.llano) -
+        (cargaValleKwh * TARIFA_CON_IMP.valle);
+
+      const ahorroEur = Math.max(0, ahorroBruto);
+      const suficiente = puntaKwh <= BATTERY_CONFIG.utilMaxKwh + 1e-9;
+
+      return {
+        laborable: true,
+        suficiente,
+        estado: suficiente ? 'SUFICIENTE' : 'PARCIAL',
+        kwhCubiertosPunta: cubiertosPunta,
+        kwhCubiertosLlano: cubiertosLlano,
+        kwhRestantesPunta: Math.max(0, puntaKwh - BATTERY_CONFIG.utilMaxKwh),
+        ahorroEur
+      };
+    }
 
     let META = { ...DEFAULT_META };
     let ALL_ROWS = [];
@@ -353,7 +504,6 @@
 
     const fmtNum = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
-    // Clase reutilizable para desplegables con selección múltiple
     class MultiSelectFilter {
       constructor({ wrapperId, btnId, menuId, labelId, allLabel, noneLabel, unitSingular, unitPlural }) {
         this.wrapper = document.getElementById(wrapperId);
@@ -375,7 +525,6 @@
       }
 
       setOptions(options) {
-        // options: [{ value: number, label: string, shortLabel?: string, badgeClass?: string }]
         this.options = options;
         let html = `
           <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 border-b border-slate-100 pb-1.5 sticky top-0 bg-white">
@@ -455,14 +604,12 @@
       }
     }
 
-    // Cerrar menús multiselección al hacer clic fuera
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.ms-wrapper')) {
         document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
       }
     });
 
-    // Instanciar los 6 filtros multiselección
     const msCups = new MultiSelectFilter({
       wrapperId: 'msCupsWrapper',
       btnId: 'msCupsBtn',
@@ -529,7 +676,6 @@
       unitPlural: 'horas'
     });
 
-    // Inicializar opciones en todos los desplegables multiselección
     function populateSelects() {
       msCups.setOptions([
         { value: 0, label: 'Madrid (ES0022...76MF1P)', shortLabel: 'Madrid' },
@@ -570,7 +716,6 @@
       msHour.setOptions(hourOpts);
     }
 
-    // Aplicar filtros y calcular acumulados
     function applyFilters() {
       const selCups = msCups.getSelectedValues();
       const selYears = msYear.getSelectedValues();
@@ -580,7 +725,7 @@
       const selHours = msHour.getSelectedValues();
 
       const allCups = msCups.isAllSelected();
-      const allYears = msYear.isAllSelected() || selYears.length === 0 && msYear.options.length === 0;
+      const allYears = msYear.isAllSelected() || (selYears.length === 0 && msYear.options.length === 0);
       const allMonths = msMonth.isAllSelected();
       const allDays = msWeekday.isAllSelected();
       const allPeriods = msPeriod.isAllSelected();
@@ -643,7 +788,6 @@
       document.getElementById('kpiRegistros').textContent = count.toLocaleString('es-ES');
       document.getElementById('kpiRangoFechas').textContent = count ? `${minDate} → ${maxDate}` : 'Sin registros en el filtro';
 
-      // Periodos
       document.getElementById('valleKwh').textContent = `${fmtNum(perKwh[0], 2)} kWh`;
       document.getElementById('valleEur').textContent = `${fmtNum(perEur[0], 2)} €`;
       document.getElementById('vallePct').textContent = `${fmtNum(totKwh ? (perKwh[0] / totKwh) * 100 : 0, 1)}% del consumo`;
@@ -658,6 +802,48 @@
 
       renderCharts(perKwh);
       renderDailyReport();
+    }
+
+    function updateBatteryEconomicsSummary() {
+      const laborables = DAILY_ROWS.filter(d => d.bateria.laborable);
+      const totalAhorroFiltro = DAILY_ROWS.reduce((acc, d) => acc + d.bateria.ahorroEur, 0);
+      const totalCubiertoPunta = DAILY_ROWS.reduce((acc, d) => acc + d.bateria.kwhCubiertosPunta, 0);
+
+      // Cálculo de días naturales cubiertos en el rango filtrado para anualizar de forma precisa
+      let diasNaturalesRango = DAILY_ROWS.length;
+      if (DAILY_ROWS.length >= 2) {
+        const d0 = new Date(DAILY_ROWS[0].fecha + 'T00:00:00Z');
+        const d1 = new Date(DAILY_ROWS[DAILY_ROWS.length - 1].fecha + 'T00:00:00Z');
+        diasNaturalesRango = Math.max(1, Math.round((d1 - d0) / 86400000) + 1);
+      }
+
+      const ahorroAnualEst = diasNaturalesRango > 0
+        ? (totalAhorroFiltro / diasNaturalesRango) * 365
+        : 0;
+
+      const mediaPorLaborable = laborables.length > 0
+        ? totalAhorroFiltro / laborables.length
+        : 0;
+
+      document.getElementById('simAhorroFiltro').textContent = `${fmtNum(totalAhorroFiltro, 2)} €`;
+      document.getElementById('simKwhCubiertos').textContent = `${fmtNum(totalCubiertoPunta, 2)} kWh PUNTA cubiertos (${laborables.length} días L–V)`;
+
+      document.getElementById('simAhorroAnual').textContent = `${fmtNum(ahorroAnualEst, 2)} €/año`;
+      document.getElementById('simAhorroMedioDia').textContent = `Media: ${fmtNum(mediaPorLaborable, 3)} €/día laborable`;
+
+      if (ahorroAnualEst > 0.001) {
+        const anosBase = BATTERY_CONFIG.precioBaseEur / ahorroAnualEst;
+        const anosMeter = BATTERY_CONFIG.precioConMeterEur / ahorroAnualEst;
+        document.getElementById('simAmortBase').textContent = `${fmtNum(anosBase, 1)} años`;
+        document.getElementById('simAmortBaseSub').textContent = `${fmtNum(anosBase * 12, 0)} meses aprox. (1.199 €)`;
+        document.getElementById('simAmortMeter').textContent = `${fmtNum(anosMeter, 1)} años`;
+        document.getElementById('simAmortMeterSub').textContent = `${fmtNum(anosMeter * 12, 0)} meses aprox. (1.299 €)`;
+      } else {
+        document.getElementById('simAmortBase').textContent = 'No rentable';
+        document.getElementById('simAmortBaseSub').textContent = 'Sin ahorro en el filtro actual';
+        document.getElementById('simAmortMeter').textContent = 'No rentable';
+        document.getElementById('simAmortMeterSub').textContent = 'Sin ahorro en el filtro actual';
+      }
     }
 
     function renderDailyReport() {
@@ -690,23 +876,47 @@
         entry.eur += r[9];
       }
 
-      DAILY_ROWS = Array.from(dayMap.values()).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      DAILY_ROWS = Array.from(dayMap.values())
+        .sort((a, b) => a.fecha.localeCompare(b.fecha))
+        .map(d => ({
+          ...d,
+          bateria: simulateBatteryForDay(d.fecha, d.punta, d.llano)
+        }));
+
+      updateBatteryEconomicsSummary();
+
+      const laborablesCount = DAILY_ROWS.filter(d => d.bateria.laborable).length;
+      const batSufficientCount = DAILY_ROWS.filter(d => d.bateria.laborable && d.bateria.suficiente).length;
       const over4Count = DAILY_ROWS.filter(d => d.kwh > 4).length;
+
+      document.getElementById('kpiBatSuficiente').textContent = `${batSufficientCount} / ${laborablesCount} días`;
+      document.getElementById('kpiBatSuficienteSub').textContent = laborablesCount > 0
+        ? `${fmtNum((batSufficientCount / laborablesCount) * 100, 1)}% de días L–V no festivos (4,50 kWh útiles)`
+        : '4,50 kWh útiles (5 kWh -10%)';
+
+      const onlyBatSufficient = document.getElementById('chkOnlyBatterySufficient').checked;
       const onlyOver4 = document.getElementById('chkOnlyOver4').checked;
-      const visibleDays = onlyOver4 ? DAILY_ROWS.filter(d => d.kwh > 4) : DAILY_ROWS;
+
+      const visibleDays = DAILY_ROWS.filter(d => {
+        if (onlyBatSufficient && !(d.bateria.laborable && d.bateria.suficiente)) return false;
+        if (onlyOver4 && !(d.kwh > 4)) return false;
+        return true;
+      });
 
       document.getElementById('dailyAlertCount').textContent = `${over4Count} ${over4Count === 1 ? 'día' : 'días'} > 4 kWh`;
+      document.getElementById('dailyBatteryCount').textContent = `${batSufficientCount} ${batSufficientCount === 1 ? 'día' : 'días'} batería suficiente PUNTA`;
+
       if (DAILY_ROWS.length > 0) {
         const firstD = DAILY_ROWS[0].fecha.split('-').reverse().join('/');
         const lastD = DAILY_ROWS[DAILY_ROWS.length - 1].fecha.split('-').reverse().join('/');
-        document.getElementById('dailyReportSubtitle').textContent = `${DAILY_ROWS.length} días mostrados (${firstD} al ${lastD}) · Resaltado en rojo consumo diario > 4,00 kWh`;
+        document.getElementById('dailyReportSubtitle').textContent = `${DAILY_ROWS.length} días mostrados (${firstD} al ${lastD}) · Batería 5 kWh (-10% = 4,50 kWh útiles) en L–V no festivos para PUNTA`;
       } else {
         document.getElementById('dailyReportSubtitle').textContent = 'Sin datos para los filtros seleccionados';
       }
 
       const tbody = document.getElementById('dailyReportBody');
       if (!visibleDays.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">No hay días que coincidan con el filtro actual</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="py-6 text-center text-slate-400">No hay días que coincidan con el filtro actual</td></tr>';
         return;
       }
 
@@ -714,7 +924,19 @@
         const isOver4 = d.kwh > 4;
         const fechaEsp = d.fecha.split('-').reverse().join('/');
         const diaName = META.dias[d.diaIdx] || '';
-        const rowClass = isOver4 ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-950' : 'hover:bg-slate-50 text-slate-700';
+
+        let batBadgeHtml = '';
+        if (!d.bateria.laborable) {
+          batBadgeHtml = '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-medium px-2 py-0.5 rounded">Festivo / Finde (Valle 24h)</span>';
+        } else if (d.bateria.suficiente) {
+          batBadgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded" title="Consumo PUNTA (${fmtNum(d.punta, 3)} kWh) ≤ ${fmtNum(BATTERY_CONFIG.utilMaxKwh, 2)} kWh útiles">✓ Suficiente (${fmtNum(d.punta, 2)} kWh)</span>`;
+        } else {
+          batBadgeHtml = `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold px-2 py-0.5 rounded" title="Faltan ${fmtNum(d.bateria.kwhRestantesPunta, 3)} kWh de red en PUNTA">Parcial (falta ${fmtNum(d.bateria.kwhRestantesPunta, 2)} kWh)</span>`;
+        }
+
+        const rowClass = d.bateria.laborable && d.bateria.suficiente
+          ? 'bg-emerald-50/50 hover:bg-emerald-100/60 text-slate-800'
+          : (isOver4 ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-950' : 'hover:bg-slate-50 text-slate-700');
         const kwhClass = isOver4 ? 'text-rose-700 font-extrabold' : 'text-slate-800 font-semibold';
         const badgeHtml = isOver4
           ? '<span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">⚠ &gt; 4 kWh</span>'
@@ -731,18 +953,22 @@
             <td class="py-2 px-3 text-right font-mono text-rose-700">${d.punta > 0 ? fmtNum(d.punta, 3) : '—'}</td>
             <td class="py-2 px-3 text-right font-mono text-emerald-700">${d.exp > 0 ? fmtNum(d.exp, 3) : '—'}</td>
             <td class="py-2 px-3 text-right font-mono">${fmtNum(d.eur, 2)} €</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-emerald-700">${d.bateria.ahorroEur > 0 ? fmtNum(d.bateria.ahorroEur, 2) + ' €' : '—'}</td>
+            <td class="py-2 px-3 text-center">${batBadgeHtml}</td>
             <td class="py-2 px-3 text-center">${badgeHtml}</td>
           </tr>
         `;
       }).join('');
     }
 
+    document.getElementById('chkOnlyBatterySufficient').addEventListener('change', renderDailyReport);
     document.getElementById('chkOnlyOver4').addEventListener('change', renderDailyReport);
 
     document.getElementById('btnExportDailyCSV').addEventListener('click', () => {
-      const headers = ['Fecha', 'Dia_Semana', 'Horas_Filtradas', 'Consumo_Diario_KWh', 'Valle_KWh', 'Llano_KWh', 'Punta_KWh', 'Excedentes_FV_KWh', 'Importe_Euros', 'Supera_4_KWh'];
+      const headers = ['Fecha', 'Dia_Semana', 'Horas_Filtradas', 'Consumo_Diario_KWh', 'Valle_KWh', 'Llano_KWh', 'Punta_KWh', 'Excedentes_FV_KWh', 'Importe_Euros', 'Ahorro_Bateria_Euros', 'Bateria_Punta_Cubierta_KWh', 'Suficiente_Bateria_Punta', 'Supera_4_KWh'];
       const lines = [headers.join(';')];
       for (const d of DAILY_ROWS) {
+        const batEstado = !d.bateria.laborable ? 'NO_APLICA_FESTIVO_FINDE' : (d.bateria.suficiente ? 'SI' : 'NO');
         lines.push([
           d.fecha.split('-').reverse().join('/'),
           META.dias[d.diaIdx],
@@ -753,10 +979,13 @@
           d.punta.toFixed(3).replace('.', ','),
           d.exp.toFixed(3).replace('.', ','),
           d.eur.toFixed(2).replace('.', ','),
+          d.bateria.ahorroEur.toFixed(2).replace('.', ','),
+          d.bateria.kwhCubiertosPunta.toFixed(3).replace('.', ','),
+          batEstado,
           d.kwh > 4 ? 'SI' : 'NO'
         ].join(';'));
       }
-      const blob = new Blob(["﻿" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(["\uFEFF" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -901,7 +1130,6 @@
       document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
     }
 
-    // Exportar CSV filtrado
     document.getElementById('btnExportCSV').addEventListener('click', () => {
       const headers = ['Instalacion', 'CUPS', 'Fecha', 'Hora', 'Dia_Semana', 'Mes', 'Anio', 'Periodo', 'Consumo_KWh', 'Excedentes_KWh', 'Euros'];
       const lines = [headers.join(';')];
@@ -920,7 +1148,7 @@
           String(r[9]).replace('.', ',')
         ].join(';'));
       }
-      const blob = new Blob(["﻿" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(["\uFEFF" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -928,7 +1156,6 @@
       a.click();
     });
 
-    // Función compartida para parsear un ArrayBuffer de archivo Excel (.xlsx)
     function parseExcelBuffer(buf) {
       const mesMap = Object.fromEntries(META.meses.map((m, i) => [m, i]));
       const diaMap = Object.fromEntries(META.dias.map((d, i) => [d, i]));
@@ -972,9 +1199,7 @@
         const perStr = String(row['Periodo'] || '').trim().toUpperCase();
         let perIdx = perMap[perStr];
         if (perIdx === undefined) {
-          if (diaIdx >= 5 || (hNum >= 1 && hNum <= 8)) perIdx = 0;
-          else if ([9, 10, 15, 16, 17, 18, 23, 24].includes(hNum)) perIdx = 1;
-          else perIdx = 2;
+          perIdx = getPeriodoHorario(fStr, hNum);
         }
         const eur = Number(row['Gasto luz sin IVA'] ?? row['Gasto luz con IVA'] ?? 0) || 0;
 
@@ -983,7 +1208,6 @@
       return parsed;
     }
 
-    // Eventos de filtros de fecha y consumo
     ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => {
       document.getElementById(id).addEventListener('input', applyFilters);
     });
@@ -992,6 +1216,8 @@
     document.getElementById('btnResetFilters').addEventListener('click', () => {
       [msCups, msYear, msMonth, msWeekday, msPeriod, msHour].forEach(ms => ms.selectAll());
       ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('chkOnlyBatterySufficient').checked = false;
+      document.getElementById('chkOnlyOver4').checked = false;
       applyFilters();
     });
 
@@ -1018,7 +1244,6 @@
     document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
     document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
 
-    // Carga automática directa desde los Excel del repositorio
     async function loadExcelFromRepo(filename) {
       const res = await fetch(filename);
       if (!res.ok) throw new Error(`No encontrado: ${filename}`);
