@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Consumo Eléctrico — Madrid & Mascaraque</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; }
+    .card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+    .badge-valle { background-color: #dcfce7; color: #166534; }
+    .badge-llano { background-color: #fef9c3; color: #854d0e; }
+    .badge-punta { background-color: #fee2e2; color: #991b1b; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold text-xl">⚡</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Panel de Consumo Eléctrico y Fotovoltaico</h1>
+          <p class="text-xs text-slate-400" id="subtitleStatus">Cargando base de datos...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5" title="Cargar nuevos archivos Excel directamente en el navegador sin subirlos a ningún servidor">
+          <span>📂 Actualizar desde Excel (.xlsx)</span>
+          <input type="file" id="excelUpload" accept=".xlsx,.xls" multiple class="hidden" />
+        </label>
+        <button id="btnExportCSV" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition">
+          ⬇ Exportar filtrado (CSV)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Panel de Filtros -->
+    <section class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Filtros Dinámicos</h2>
+        <button id="btnResetFilters" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+          Restablecer todos los filtros
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <!-- Instalación / CUPS -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Instalación / CUPS</label>
+          <select id="filterCups" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todas las instalaciones</option>
+            <option value="0">Madrid (ES0022...76MF1P)</option>
+            <option value="1">Mascaraque (ES0021...5999YY)</option>
+          </select>
+        </div>
+
+        <!-- Año -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Año</label>
+          <select id="filterYear" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todos los años</option>
+          </select>
+        </div>
+
+        <!-- Mes -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mes</label>
+          <select id="filterMonth" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todos los meses</option>
+          </select>
+        </div>
+
+        <!-- Día de la semana -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Día de la Semana</label>
+          <select id="filterWeekday" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todos los días</option>
+          </select>
+        </div>
+
+        <!-- Periodo -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Periodo Tarifario</label>
+          <select id="filterPeriod" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todos (VALLE, LLANO, PUNTA)</option>
+            <option value="0">VALLE</option>
+            <option value="1">LLANO</option>
+            <option value="2">PUNTA</option>
+          </select>
+        </div>
+
+        <!-- Fecha exacta o Desde -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Desde (o exacta)</label>
+          <input type="date" id="filterDateFrom" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Fecha Hasta -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha Hasta</label>
+          <input type="date" id="filterDateTo" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Hora -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Hora (1 a 24)</label>
+          <select id="filterHour" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Todas las horas</option>
+          </select>
+        </div>
+
+        <!-- Consumo mínimo kWh -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Consumo Mín. (kWh)</label>
+          <input type="number" step="0.01" id="filterKwhMin" placeholder="Ej. 0.5" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Consumo máximo kWh -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Consumo Máx. (kWh)</label>
+          <input type="number" step="0.01" id="filterKwhMax" placeholder="Ej. 5.0" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <!-- Atajos rápidos de fechas -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-500 font-medium">Atajos rápidos:</span>
+        <button data-preset="7d" class="preset-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Últimos 7 días</button>
+        <button data-preset="30d" class="preset-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Últimos 30 días</button>
+        <button data-preset="2026" class="preset-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Año 2026</button>
+        <button data-preset="2025" class="preset-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Año 2025</button>
+        <button data-preset="2024" class="preset-btn px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Año 2024</button>
+      </div>
+    </section>
+
+    <!-- Tarjetas de Acumulados (KPIs) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5 border-l-4 border-l-blue-600">
+        <p class="text-xs font-semibold uppercase text-slate-500">Consumo Acumulado</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiConsumo">0,00 kWh</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiConsumoSub">Media: 0,00 kWh/h</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-emerald-500">
+        <p class="text-xs font-semibold uppercase text-slate-500">Excedentes Exportados FV</p>
+        <p class="text-2xl font-extrabold text-emerald-700 mt-1" id="kpiExcedentes">0,00 kWh</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiExcedentesSub">Solo Mascaraque (FV)</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-amber-500">
+        <p class="text-xs font-semibold uppercase text-slate-500">Importe Acumulado (€)</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiEuros">0,00 €</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiEurosSub">Precio medio: 0,000 €/kWh</p>
+      </div>
+
+      <div class="card p-5 border-l-4 border-l-indigo-500">
+        <p class="text-xs font-semibold uppercase text-slate-500">Registros Horarios</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="kpiRegistros">0</p>
+        <p class="text-xs text-slate-500 mt-1" id="kpiRangoFechas">—</p>
+      </div>
+    </section>
+
+    <!-- Desglose por Periodo Tarifario -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="card p-4 flex items-center justify-between bg-emerald-50/40">
+        <div>
+          <span class="badge-valle text-xs font-bold px-2 py-0.5 rounded">VALLE</span>
+          <p class="text-lg font-bold text-slate-800 mt-1" id="valleKwh">0,00 kWh</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-slate-700" id="valleEur">0,00 €</p>
+          <p class="text-xs text-slate-500" id="vallePct">0%</p>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between bg-amber-50/40">
+        <div>
+          <span class="badge-llano text-xs font-bold px-2 py-0.5 rounded">LLANO</span>
+          <p class="text-lg font-bold text-slate-800 mt-1" id="llanoKwh">0,00 kWh</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-slate-700" id="llanoEur">0,00 €</p>
+          <p class="text-xs text-slate-500" id="llanoPct">0%</p>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between bg-rose-50/40">
+        <div>
+          <span class="badge-punta text-xs font-bold px-2 py-0.5 rounded">PUNTA</span>
+          <p class="text-lg font-bold text-slate-800 mt-1" id="puntaKwh">0,00 kWh</p>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-slate-700" id="puntaEur">0,00 €</p>
+          <p class="text-xs text-slate-500" id="puntaPct">0%</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficos Dinámicos -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-700">Evolución Temporal (Consumo vs Excedentes FV)</h3>
+          <select id="chartGrouping" class="text-xs border border-slate-300 rounded px-2 py-1 bg-white">
+            <option value="auto">Agrupación Automática</option>
+            <option value="month">Por Mes</option>
+            <option value="day">Por Día</option>
+            <option value="hour">Perfil Horario (1-24h)</option>
+          </select>
+        </div>
+        <div class="h-72">
+          <canvas id="mainChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-700 mb-3">Distribución por Periodo (kWh)</h3>
+        <div class="h-72 flex items-center justify-center">
+          <canvas id="periodChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de Datos Detallados -->
+    <section class="card overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Detalle de Registros Horarios</h3>
+          <p class="text-xs text-slate-500" id="tableInfo">Mostrando primeros 100 registros</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnPrevPage" class="px-3 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded disabled:opacity-40">← Anterior</button>
+          <span class="text-xs font-semibold text-slate-600" id="pageIndicator">Página 1</span>
+          <button id="btnNextPage" class="px-3 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded disabled:opacity-40">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll max-h-[500px]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0 z-10">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">Instalación / CUPS</th>
+              <th class="py-2.5 px-3 font-semibold">Fecha</th>
+              <th class="py-2.5 px-3 font-semibold">Hora</th>
+              <th class="py-2.5 px-3 font-semibold">Día</th>
+              <th class="py-2.5 px-3 font-semibold">Mes / Año</th>
+              <th class="py-2.5 px-3 font-semibold">Periodo</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Consumo (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Excedentes (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Importe (€)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let META = null;
+    let ALL_ROWS = [];
+    let FILTERED_ROWS = [];
+    let currentPage = 1;
+    const PAGE_SIZE = 100;
+
+    let mainChartInstance = null;
+    let periodChartInstance = null;
+
+    const fmtNum = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+    // Inicializar selectores estáticos
+    function populateSelects() {
+      const yearSel = document.getElementById('filterYear');
+      const years = [...new Set(ALL_ROWS.map(r => r[7]))].sort((a, b) => b - a);
+      yearSel.innerHTML = '<option value="ALL">Todos los años</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      const monthSel = document.getElementById('filterMonth');
+      monthSel.innerHTML = '<option value="ALL">Todos los meses</option>' + META.meses.map((m, idx) => `<option value="${idx}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('');
+
+      const daySel = document.getElementById('filterWeekday');
+      daySel.innerHTML = '<option value="ALL">Todos los días</option>' + META.dias.map((d, idx) => `<option value="${idx}">${d.charAt(0).toUpperCase() + d.slice(1)}</option>`).join('');
+
+      const hourSel = document.getElementById('filterHour');
+      let hOpts = '<option value="ALL">Todas las horas</option>';
+      for (let h = 1; h <= 24; h++) {
+        hOpts += `<option value="${h}">Hora ${h} (${String(h-1).padStart(2,'0')}:00 - ${String(h).padStart(2,'0')}:00)</option>`;
+      }
+      hourSel.innerHTML = hOpts;
+    }
+
+    // Aplicar filtros y calcular acumulados
+    function applyFilters() {
+      const cupsVal = document.getElementById('filterCups').value;
+      const yearVal = document.getElementById('filterYear').value;
+      const monthVal = document.getElementById('filterMonth').value;
+      const dayVal = document.getElementById('filterWeekday').value;
+      const perVal = document.getElementById('filterPeriod').value;
+      const dateFrom = document.getElementById('filterDateFrom').value;
+      const dateTo = document.getElementById('filterDateTo').value;
+      const hourVal = document.getElementById('filterHour').value;
+      const kwhMinStr = document.getElementById('filterKwhMin').value;
+      const kwhMaxStr = document.getElementById('filterKwhMax').value;
+
+      const kwhMin = kwhMinStr !== '' ? parseFloat(kwhMinStr) : null;
+      const kwhMax = kwhMaxStr !== '' ? parseFloat(kwhMaxStr) : null;
+
+      // Si solo pone Fecha Desde y deja Fecha Hasta vacía, ¿quiere intervalo o día exacto?
+      // Si pone solo Fecha Desde, filtramos >= dateFrom (y si quiere un día concreto puede poner misma fecha o usar ambos).
+      FILTERED_ROWS = ALL_ROWS.filter(r => {
+        if (cupsVal !== 'ALL' && r[0] !== Number(cupsVal)) return false;
+        if (yearVal !== 'ALL' && r[7] !== Number(yearVal)) return false;
+        if (monthVal !== 'ALL' && r[6] !== Number(monthVal)) return false;
+        if (dayVal !== 'ALL' && r[5] !== Number(dayVal)) return false;
+        if (perVal !== 'ALL' && r[8] !== Number(perVal)) return false;
+        if (hourVal !== 'ALL' && r[2] !== Number(hourVal)) return false;
+        if (dateFrom && r[1] < dateFrom) return false;
+        if (dateTo && r[1] > dateTo) return false;
+        if (kwhMin !== null && r[3] < kwhMin) return false;
+        if (kwhMax !== null && r[3] > kwhMax) return false;
+        return true;
+      });
+
+      currentPage = 1;
+      updateKPIsAndCharts();
+      renderTable();
+    }
+
+    function updateKPIsAndCharts() {
+      let totKwh = 0, totExp = 0, totEur = 0;
+      const perKwh = [0, 0, 0];
+      const perEur = [0, 0, 0];
+      let minDate = null, maxDate = null;
+
+      for (let i = 0; i < FILTERED_ROWS.length; i++) {
+        const r = FILTERED_ROWS[i];
+        totKwh += r[3];
+        totExp += r[4];
+        totEur += r[9];
+        perKwh[r[8]] += r[3];
+        perEur[r[8]] += r[9];
+        if (!minDate || r[1] < minDate) minDate = r[1];
+        if (!maxDate || r[1] > maxDate) maxDate = r[1];
+      }
+
+      const count = FILTERED_ROWS.length;
+      document.getElementById('kpiConsumo').textContent = `${fmtNum(totKwh, 2)} kWh`;
+      document.getElementById('kpiConsumoSub').textContent = `Media: ${fmtNum(count ? totKwh / count : 0, 3)} kWh/registro`;
+
+      document.getElementById('kpiExcedentes').textContent = `${fmtNum(totExp, 2)} kWh`;
+      document.getElementById('kpiExcedentesSub').textContent = totKwh > 0 ? `Equivale al ${fmtNum((totExp / totKwh) * 100, 1)}% del consumo` : 'Sin consumo';
+
+      document.getElementById('kpiEuros').textContent = `${fmtNum(totEur, 2)} €`;
+      document.getElementById('kpiEurosSub').textContent = `Coste medio: ${fmtNum(totKwh > 0 ? totEur / totKwh : 0, 4)} €/kWh`;
+
+      document.getElementById('kpiRegistros').textContent = count.toLocaleString('es-ES');
+      document.getElementById('kpiRangoFechas').textContent = count ? `${minDate} → ${maxDate}` : 'Sin registros en el filtro';
+
+      // Periodos
+      document.getElementById('valleKwh').textContent = `${fmtNum(perKwh[0], 2)} kWh`;
+      document.getElementById('valleEur').textContent = `${fmtNum(perEur[0], 2)} €`;
+      document.getElementById('vallePct').textContent = `${fmtNum(totKwh ? (perKwh[0]/totKwh)*100 : 0, 1)}% del consumo`;
+
+      document.getElementById('llanoKwh').textContent = `${fmtNum(perKwh[1], 2)} kWh`;
+      document.getElementById('llanoEur').textContent = `${fmtNum(perEur[1], 2)} €`;
+      document.getElementById('llanoPct').textContent = `${fmtNum(totKwh ? (perKwh[1]/totKwh)*100 : 0, 1)}% del consumo`;
+
+      document.getElementById('puntaKwh').textContent = `${fmtNum(perKwh[2], 2)} kWh`;
+      document.getElementById('puntaEur').textContent = `${fmtNum(perEur[2], 2)} €`;
+      document.getElementById('puntaPct').textContent = `${fmtNum(totKwh ? (perKwh[2]/totKwh)*100 : 0, 1)}% del consumo`;
+
+      renderCharts(perKwh);
+    }
+
+    function renderCharts(perKwh) {
+      // Gráfico circular periodos
+      const ctxP = document.getElementById('periodChart').getContext('2d');
+      if (periodChartInstance) periodChartInstance.destroy();
+      periodChartInstance = new Chart(ctxP, {
+        type: 'doughnut',
+        data: {
+          labels: ['VALLE', 'LLANO', 'PUNTA'],
+          datasets: [{
+            data: perKwh.map(v => Number(v.toFixed(2))),
+            backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+
+      // Gráfico principal agrupado
+      let mode = document.getElementById('chartGrouping').value;
+      const uniqueDays = new Set(FILTERED_ROWS.map(r => r[1])).size;
+      if (mode === 'auto') {
+        if (uniqueDays === 1) mode = 'hour';
+        else if (uniqueDays <= 62) mode = 'day';
+        else mode = 'month';
+      }
+
+      const mapKwh = new Map();
+      const mapExp = new Map();
+
+      if (mode === 'hour') {
+        for (let h = 1; h <= 24; h++) {
+          const lbl = `H${String(h).padStart(2, '0')}`;
+          mapKwh.set(lbl, 0);
+          mapExp.set(lbl, 0);
+        }
+        for (const r of FILTERED_ROWS) {
+          const lbl = `H${String(r[2]).padStart(2, '0')}`;
+          mapKwh.set(lbl, mapKwh.get(lbl) + r[3]);
+          mapExp.set(lbl, mapExp.get(lbl) + r[4]);
+        }
+      } else if (mode === 'day') {
+        for (const r of FILTERED_ROWS) {
+          const lbl = r[1];
+          mapKwh.set(lbl, (mapKwh.get(lbl) || 0) + r[3]);
+          mapExp.set(lbl, (mapExp.get(lbl) || 0) + r[4]);
+        }
+      } else {
+        for (const r of FILTERED_ROWS) {
+          const lbl = r[1].slice(0, 7); // YYYY-MM
+          mapKwh.set(lbl, (mapKwh.get(lbl) || 0) + r[3]);
+          mapExp.set(lbl, (mapExp.get(lbl) || 0) + r[4]);
+        }
+      }
+
+      const labels = Array.from(mapKwh.keys()).sort();
+      const dataKwh = labels.map(l => Number(mapKwh.get(l).toFixed(2)));
+      const dataExp = labels.map(l => Number(mapExp.get(l).toFixed(2)));
+
+      const ctxM = document.getElementById('mainChart').getContext('2d');
+      if (mainChartInstance) mainChartInstance.destroy();
+      mainChartInstance = new Chart(ctxM, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Consumo Red (kWh)',
+              data: dataKwh,
+              backgroundColor: 'rgba(59, 130, 246, 0.8)',
+              borderRadius: 4
+            },
+            {
+              label: 'Excedentes FV (kWh)',
+              data: dataExp,
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'kWh' } }
+          }
+        }
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const total = FILTERED_ROWS.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const end = Math.min(start + PAGE_SIZE, total);
+      const slice = FILTERED_ROWS.slice(start, end);
+
+      const badgeClasses = ['badge-valle', 'badge-llano', 'badge-punta'];
+
+      tbody.innerHTML = slice.map(r => {
+        const instName = META.inst[r[0]];
+        const cupsCode = META.cups[r[0]];
+        const perName = META.periodos[r[8]];
+        const mesName = META.meses[r[6]];
+        const diaName = META.dias[r[5]];
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2 px-3 font-medium text-slate-800">
+              <span class="font-bold">${instName}</span>
+              <span class="block text-[10px] text-slate-400 font-mono">${cupsCode}</span>
+            </td>
+            <td class="py-2 px-3 font-mono text-slate-700">${r[1]}</td>
+            <td class="py-2 px-3 text-slate-700">Hora ${r[2]}</td>
+            <td class="py-2 px-3 capitalize text-slate-600">${diaName}</td>
+            <td class="py-2 px-3 capitalize text-slate-600">${mesName} ${r[7]}</td>
+            <td class="py-2 px-3"><span class="${badgeClasses[r[8]]} text-[10px] font-bold px-2 py-0.5 rounded">${perName}</span></td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-slate-800">${fmtNum(r[3], 3)}</td>
+            <td class="py-2 px-3 text-right font-mono text-emerald-700">${r[4] > 0 ? fmtNum(r[4], 3) : '—'}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-700">${fmtNum(r[9], 4)} €</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tableInfo').textContent = total
+        ? `Mostrando ${start + 1} - ${end} de ${total.toLocaleString('es-ES')} registros`
+        : 'No hay registros que coincidan con los filtros';
+      document.getElementById('pageIndicator').textContent = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+      document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+    }
+
+    // Exportar CSV filtrado
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const headers = ['Instalacion', 'CUPS', 'Fecha', 'Hora', 'Dia_Semana', 'Mes', 'Anio', 'Periodo', 'Consumo_KWh', 'Excedentes_KWh', 'Euros'];
+      const lines = [headers.join(';')];
+      for (const r of FILTERED_ROWS) {
+        lines.push([
+          META.inst[r[0]],
+          META.cups[r[0]],
+          r[1],
+          r[2],
+          META.dias[r[5]],
+          META.meses[r[6]],
+          r[7],
+          META.periodos[r[8]],
+          String(r[3]).replace('.', ','),
+          String(r[4]).replace('.', ','),
+          String(r[9]).replace('.', ',')
+        ].join(';'));
+      }
+      const blob = new Blob(["﻿" + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `consumo_filtrado_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+
+    // Carga dinámica de nuevos Excel directamente en el navegador
+    document.getElementById('excelUpload').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      document.getElementById('subtitleStatus').textContent = 'Procesando archivos Excel en memoria...';
+
+      const mesMap = Object.fromEntries(META.meses.map((m, i) => [m, i]));
+      const diaMap = Object.fromEntries(META.dias.map((d, i) => [d, i]));
+      const perMap = Object.fromEntries(META.periodos.map((p, i) => [p, i]));
+
+      let newRows = [];
+      for (const file of files) {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, { defval: null });
+
+        for (const row of json) {
+          if (!row['CUPS'] || !row['Fecha']) continue;
+          const isMascaraque = String(row['CUPS']).includes('7385999') || ('Exportación FV' in row);
+          const instIdx = isMascaraque ? 1 : 0;
+
+          let fStr = '';
+          if (row['Fecha'] instanceof Date) {
+            const d = row['Fecha'];
+            fStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          } else {
+            const parts = String(row['Fecha']).split('/');
+            fStr = parts.length === 3 ? `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}` : String(row['Fecha']).slice(0, 10);
+          }
+
+          let hNum = 1;
+          if (row['Hora'] instanceof Date) {
+            hNum = row['Hora'].getHours() === 0 ? 24 : row['Hora'].getHours();
+          } else if (typeof row['Hora'] === 'string' && row['Hora'].includes(':')) {
+            const hh = parseInt(row['Hora'].split(':')[0], 10);
+            hNum = hh === 0 ? 24 : hh;
+          } else {
+            hNum = Number(row['Hora']) || 1;
+          }
+
+          const kwh = Number(row['Consumo_KWh']) || 0;
+          const exp = isMascaraque ? (Number(row['Exportación FV']) || 0) : 0;
+          const diaIdx = diaMap[String(row['Día de la Semana'] || '').trim().toLowerCase()] ?? 0;
+          const mesIdx = mesMap[String(row['Mes'] || '').trim().toLowerCase()] ?? 0;
+          const anio = Number(row['Año']) || Number(fStr.slice(0, 4));
+          const perIdx = perMap[String(row['Periodo'] || 'VALLE').trim().toUpperCase()] ?? 0;
+          const eur = Number(row['Gasto luz sin IVA'] ?? row['Gasto luz con IVA'] ?? 0) || 0;
+
+          newRows.push([instIdx, fStr, hNum, kwh, exp, diaIdx, mesIdx, anio, perIdx, eur]);
+        }
+      }
+
+      if (newRows.length > 0) {
+        ALL_ROWS = newRows;
+        populateSelects();
+        applyFilters();
+        document.getElementById('subtitleStatus').textContent = `Cargados ${ALL_ROWS.length.toLocaleString('es-ES')} registros desde Excel local`;
+      }
+    });
+
+    // Eventos de filtros
+    ['filterCups', 'filterYear', 'filterMonth', 'filterWeekday', 'filterPeriod', 'filterDateFrom', 'filterDateTo', 'filterHour', 'filterKwhMin', 'filterKwhMax'].forEach(id => {
+      document.getElementById(id).addEventListener('input', applyFilters);
+    });
+    document.getElementById('chartGrouping').addEventListener('change', () => updateKPIsAndCharts());
+
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      ['filterCups', 'filterYear', 'filterMonth', 'filterWeekday', 'filterPeriod', 'filterHour'].forEach(id => document.getElementById(id).value = 'ALL');
+      ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => document.getElementById(id).value = '');
+      applyFilters();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        document.getElementById('filterYear').value = 'ALL';
+        document.getElementById('filterMonth').value = 'ALL';
+        const maxD = ALL_ROWS.reduce((m, r) => r[1] > m ? r[1] : m, '2026-12-11');
+        if (p === '7d' || p === '30d') {
+          const days = p === '7d' ? 7 : 30;
+          const dt = new Date(maxD);
+          dt.setDate(dt.getDate() - days);
+          document.getElementById('filterDateFrom').value = dt.toISOString().slice(0, 10);
+          document.getElementById('filterDateTo').value = maxD;
+        } else {
+          document.getElementById('filterDateFrom').value = `${p}-01-01`;
+          document.getElementById('filterDateTo').value = `${p}-12-31`;
+        }
+        applyFilters();
+      });
+    });
+
+    document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+    document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
+
+    // Carga inicial desde data.json
+    async function init() {
+      try {
+        const res = await fetch('data.json');
+        const json = await res.json();
+        META = json.meta;
+        ALL_ROWS = json.rows;
+        document.getElementById('subtitleStatus').textContent = `${ALL_ROWS.length.toLocaleString('es-ES')} registros horarios · Actualizado: ${META.updated}`;
+        populateSelects();
+        applyFilters();
+      } catch (err) {
+        document.getElementById('subtitleStatus').textContent = 'Error cargando data.json. Puedes cargar tus archivos Excel usando el botón superior.';
+        console.error(err);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
