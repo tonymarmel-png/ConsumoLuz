@@ -49,75 +49,71 @@
     <!-- Panel de Filtros -->
     <section class="card p-5">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Filtros Dinámicos</h2>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Filtros Dinámicos (Selección Múltiple)</h2>
         <button id="btnResetFilters" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
           Restablecer todos los filtros
         </button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-        <!-- Instalación / CUPS -->
-        <div>
+        <!-- Instalación / CUPS (Múltiple) -->
+        <div class="relative ms-wrapper" id="msCupsWrapper">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Instalación / CUPS</label>
-          <select id="filterCups" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todas las instalaciones</option>
-            <option value="0">Madrid (ES0022...76MF1P)</option>
-            <option value="1">Mascaraque (ES0021...5999YY)</option>
-          </select>
-        </div>
-
-        <!-- Año -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Año</label>
-          <select id="filterYear" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todos los años</option>
-          </select>
-        </div>
-
-        <!-- Mes (siempre poblado con los 12 meses) -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Mes</label>
-          <select id="filterMonth" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todos los meses</option>
-          </select>
-        </div>
-
-        <!-- Día de la semana (siempre poblado con los 7 días) -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Día de la Semana</label>
-          <select id="filterWeekday" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todos los días</option>
-          </select>
-        </div>
-
-        <!-- Periodo (Desplegable con selección múltiple mediante checkboxes) -->
-        <div class="relative" id="periodDropdownWrapper">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Periodo Tarifario (Múltiple)</label>
-          <button type="button" id="periodDropdownBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
-            <span id="periodDropdownLabel" class="truncate">Todos (VALLE, LLANO, PUNTA)</span>
+          <button type="button" id="msCupsBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msCupsLabel" class="truncate">Todas las instalaciones</span>
             <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
+          <div id="msCupsMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
+        </div>
 
-          <div id="periodDropdownMenu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1.5">
-            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 border-b border-slate-100 pb-1.5">
-              <input type="checkbox" id="periodCheckAll" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span>Seleccionar todos</span>
-            </label>
-            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-emerald-50 cursor-pointer text-xs">
-              <input type="checkbox" value="0" checked class="period-checkbox rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-              <span class="badge-valle font-bold px-1.5 py-0.5 rounded text-[10px]">VALLE</span>
-            </label>
-            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-amber-50 cursor-pointer text-xs">
-              <input type="checkbox" value="1" checked class="period-checkbox rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
-              <span class="badge-llano font-bold px-1.5 py-0.5 rounded text-[10px]">LLANO</span>
-            </label>
-            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-rose-50 cursor-pointer text-xs">
-              <input type="checkbox" value="2" checked class="period-checkbox rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
-              <span class="badge-punta font-bold px-1.5 py-0.5 rounded text-[10px]">PUNTA</span>
-            </label>
-          </div>
+        <!-- Año (Múltiple) -->
+        <div class="relative ms-wrapper" id="msYearWrapper">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Año</label>
+          <button type="button" id="msYearBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msYearLabel" class="truncate">Todos los años</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="msYearMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Mes (Múltiple) -->
+        <div class="relative ms-wrapper" id="msMonthWrapper">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mes</label>
+          <button type="button" id="msMonthBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msMonthLabel" class="truncate">Todos los meses</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="msMonthMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-64 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Día de la semana (Múltiple) -->
+        <div class="relative ms-wrapper" id="msWeekdayWrapper">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Día de la Semana</label>
+          <button type="button" id="msWeekdayBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msWeekdayLabel" class="truncate">Todos los días</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="msWeekdayMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Periodo Tarifario (Múltiple) -->
+        <div class="relative ms-wrapper" id="msPeriodWrapper">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Periodo Tarifario</label>
+          <button type="button" id="msPeriodBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msPeriodLabel" class="truncate">Todos (VALLE, LLANO, PUNTA)</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="msPeriodMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
 
         <!-- Fecha exacta o Desde -->
@@ -132,12 +128,16 @@
           <input type="date" id="filterDateTo" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <!-- Hora -->
-        <div>
+        <!-- Hora (Múltiple) -->
+        <div class="relative ms-wrapper" id="msHourWrapper">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Hora (1 a 24)</label>
-          <select id="filterHour" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todas las horas</option>
-          </select>
+          <button type="button" id="msHourBtn" class="w-full rounded-lg border-slate-300 border px-2.5 py-1.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 flex items-center justify-between text-left">
+            <span id="msHourLabel" class="truncate">Todas las horas</span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="msHourMenu" class="ms-menu hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 p-2 space-y-1 max-h-64 overflow-y-auto custom-scroll"></div>
         </div>
 
         <!-- Consumo mínimo kWh -->
@@ -252,6 +252,48 @@
       </div>
     </section>
 
+    <!-- Reporte Diario según Filtros -->
+    <section class="card overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-slate-800">Reporte Diario (según filtros aplicados)</h3>
+            <span id="dailyAlertCount" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800">0 días &gt; 4 kWh</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5" id="dailyReportSubtitle">Consumo acumulado por día en el rango filtrado (resaltado en rojo &gt; 4,00 kWh)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="chkOnlyOver4" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <span>Solo días &gt; 4 kWh</span>
+          </label>
+          <button id="btnExportDailyCSV" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+            ⬇ Exportar reporte diario (CSV)
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll max-h-[420px]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0 z-10">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">Fecha</th>
+              <th class="py-2.5 px-3 font-semibold">Día</th>
+              <th class="py-2.5 px-3 font-semibold text-center">Horas</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Consumo Diario (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Valle (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Llano (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Punta (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Excedentes FV (kWh)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Importe (€)</th>
+              <th class="py-2.5 px-3 font-semibold text-center">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="dailyReportBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Tabla de Datos Detallados -->
     <section class="card overflow-hidden">
       <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -289,7 +331,7 @@
   </main>
 
   <script>
-    // Metadatos por defecto (garantiza que los desplegables siempre tengan opciones incluso antes de cargar datos)
+    // Metadatos por defecto
     const DEFAULT_META = {
       cups: ['ES0022000008159776MF1P', 'ES0021000007385999YY'],
       inst: ['Madrid', 'Mascaraque'],
@@ -302,6 +344,7 @@
     let META = { ...DEFAULT_META };
     let ALL_ROWS = [];
     let FILTERED_ROWS = [];
+    let DAILY_ROWS = [];
     let currentPage = 1;
     const PAGE_SIZE = 100;
 
@@ -310,85 +353,241 @@
 
     const fmtNum = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
-    // Inicializar selectores estáticos y dinámicos
-    function populateSelects() {
-      const yearSel = document.getElementById('filterYear');
-      const years = [...new Set(ALL_ROWS.map(r => r[7]))].filter(y => y >= 2000).sort((a, b) => b - a);
-      yearSel.innerHTML = '<option value="ALL">Todos los años</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+    // Clase reutilizable para desplegables con selección múltiple
+    class MultiSelectFilter {
+      constructor({ wrapperId, btnId, menuId, labelId, allLabel, noneLabel, unitSingular, unitPlural }) {
+        this.wrapper = document.getElementById(wrapperId);
+        this.btn = document.getElementById(btnId);
+        this.menu = document.getElementById(menuId);
+        this.labelEl = document.getElementById(labelId);
+        this.allLabel = allLabel;
+        this.noneLabel = noneLabel;
+        this.unitSingular = unitSingular;
+        this.unitPlural = unitPlural;
+        this.options = [];
 
-      const monthSel = document.getElementById('filterMonth');
-      monthSel.innerHTML = '<option value="ALL">Todos los meses</option>' + META.meses.map((m, idx) => `<option value="${idx}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('');
-
-      const daySel = document.getElementById('filterWeekday');
-      daySel.innerHTML = '<option value="ALL">Todos los días</option>' + META.dias.map((d, idx) => `<option value="${idx}">${d.charAt(0).toUpperCase() + d.slice(1)}</option>`).join('');
-
-      const hourSel = document.getElementById('filterHour');
-      let hOpts = '<option value="ALL">Todas las horas</option>';
-      for (let h = 1; h <= 24; h++) {
-        hOpts += `<option value="${h}">Hora ${h} (${String(h - 1).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:00)</option>`;
+        this.btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = this.menu.classList.contains('hidden');
+          document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
+          if (isHidden) this.menu.classList.remove('hidden');
+        });
       }
-      hourSel.innerHTML = hOpts;
+
+      setOptions(options) {
+        // options: [{ value: number, label: string, shortLabel?: string, badgeClass?: string }]
+        this.options = options;
+        let html = `
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 border-b border-slate-100 pb-1.5 sticky top-0 bg-white">
+            <input type="checkbox" class="ms-check-all rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked />
+            <span>Seleccionar todos</span>
+          </label>
+        `;
+        html += options.map(opt => {
+          const textHtml = opt.badgeClass
+            ? `<span class="${opt.badgeClass} font-bold px-1.5 py-0.5 rounded text-[10px]">${opt.label}</span>`
+            : `<span class="text-slate-700">${opt.label}</span>`;
+          return `
+            <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs">
+              <input type="checkbox" value="${opt.value}" class="ms-item-cb rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked />
+              ${textHtml}
+            </label>
+          `;
+        }).join('');
+
+        this.menu.innerHTML = html;
+        this.checkAllEl = this.menu.querySelector('.ms-check-all');
+        this.itemEls = Array.from(this.menu.querySelectorAll('.ms-item-cb'));
+
+        this.checkAllEl.addEventListener('change', () => {
+          this.itemEls.forEach(cb => cb.checked = this.checkAllEl.checked);
+          this.updateLabel();
+          applyFilters();
+        });
+
+        this.itemEls.forEach(cb => {
+          cb.addEventListener('change', () => {
+            this.updateLabel();
+            applyFilters();
+          });
+        });
+
+        this.updateLabel();
+      }
+
+      getSelectedValues() {
+        if (!this.itemEls) return [];
+        return this.itemEls.filter(cb => cb.checked).map(cb => Number(cb.value));
+      }
+
+      isAllSelected() {
+        return this.itemEls && this.itemEls.length > 0 && this.itemEls.every(cb => cb.checked);
+      }
+
+      selectAll() {
+        if (!this.itemEls) return;
+        this.itemEls.forEach(cb => cb.checked = true);
+        this.updateLabel();
+      }
+
+      updateLabel() {
+        if (!this.itemEls || this.itemEls.length === 0) {
+          this.labelEl.textContent = this.allLabel;
+          return;
+        }
+        const selected = this.itemEls.filter(cb => cb.checked);
+        this.checkAllEl.checked = selected.length === this.itemEls.length;
+        this.checkAllEl.indeterminate = selected.length > 0 && selected.length < this.itemEls.length;
+
+        if (selected.length === this.itemEls.length) {
+          this.labelEl.textContent = this.allLabel;
+        } else if (selected.length === 0) {
+          this.labelEl.textContent = this.noneLabel;
+        } else if (selected.length <= 2) {
+          const names = selected.map(cb => {
+            const opt = this.options.find(o => o.value === Number(cb.value));
+            return opt ? (opt.shortLabel || opt.label) : cb.value;
+          });
+          this.labelEl.textContent = names.join(' + ');
+        } else {
+          this.labelEl.textContent = `${selected.length} ${selected.length === 1 ? this.unitSingular : this.unitPlural}`;
+        }
+      }
     }
 
-    // Gestión del desplegable multiselección de Periodo Tarifario
-    const periodBtn = document.getElementById('periodDropdownBtn');
-    const periodMenu = document.getElementById('periodDropdownMenu');
-    const periodCheckAll = document.getElementById('periodCheckAll');
-    const periodCheckboxes = Array.from(document.querySelectorAll('.period-checkbox'));
-
-    periodBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      periodMenu.classList.toggle('hidden');
-    });
-
+    // Cerrar menús multiselección al hacer clic fuera
     document.addEventListener('click', (e) => {
-      if (!document.getElementById('periodDropdownWrapper').contains(e.target)) {
-        periodMenu.classList.add('hidden');
+      if (!e.target.closest('.ms-wrapper')) {
+        document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
       }
     });
 
-    function getSelectedPeriods() {
-      return periodCheckboxes.filter(cb => cb.checked).map(cb => Number(cb.value));
-    }
+    // Instanciar los 6 filtros multiselección
+    const msCups = new MultiSelectFilter({
+      wrapperId: 'msCupsWrapper',
+      btnId: 'msCupsBtn',
+      menuId: 'msCupsMenu',
+      labelId: 'msCupsLabel',
+      allLabel: 'Todas las instalaciones',
+      noneLabel: 'Ninguna instalación',
+      unitSingular: 'instalación',
+      unitPlural: 'instalaciones'
+    });
 
-    function updatePeriodLabel() {
-      const selected = getSelectedPeriods();
-      const labelEl = document.getElementById('periodDropdownLabel');
-      periodCheckAll.checked = selected.length === periodCheckboxes.length;
-      periodCheckAll.indeterminate = selected.length > 0 && selected.length < periodCheckboxes.length;
+    const msYear = new MultiSelectFilter({
+      wrapperId: 'msYearWrapper',
+      btnId: 'msYearBtn',
+      menuId: 'msYearMenu',
+      labelId: 'msYearLabel',
+      allLabel: 'Todos los años',
+      noneLabel: 'Ningún año',
+      unitSingular: 'año',
+      unitPlural: 'años'
+    });
 
-      if (selected.length === periodCheckboxes.length) {
-        labelEl.textContent = 'Todos (VALLE, LLANO, PUNTA)';
-      } else if (selected.length === 0) {
-        labelEl.textContent = 'Ningún periodo seleccionado';
-      } else {
-        labelEl.textContent = selected.map(idx => META.periodos[idx]).join(' + ');
+    const msMonth = new MultiSelectFilter({
+      wrapperId: 'msMonthWrapper',
+      btnId: 'msMonthBtn',
+      menuId: 'msMonthMenu',
+      labelId: 'msMonthLabel',
+      allLabel: 'Todos los meses',
+      noneLabel: 'Ningún mes',
+      unitSingular: 'mes',
+      unitPlural: 'meses'
+    });
+
+    const msWeekday = new MultiSelectFilter({
+      wrapperId: 'msWeekdayWrapper',
+      btnId: 'msWeekdayBtn',
+      menuId: 'msWeekdayMenu',
+      labelId: 'msWeekdayLabel',
+      allLabel: 'Todos los días',
+      noneLabel: 'Ningún día',
+      unitSingular: 'día',
+      unitPlural: 'días'
+    });
+
+    const msPeriod = new MultiSelectFilter({
+      wrapperId: 'msPeriodWrapper',
+      btnId: 'msPeriodBtn',
+      menuId: 'msPeriodMenu',
+      labelId: 'msPeriodLabel',
+      allLabel: 'Todos (VALLE, LLANO, PUNTA)',
+      noneLabel: 'Ningún periodo',
+      unitSingular: 'periodo',
+      unitPlural: 'periodos'
+    });
+
+    const msHour = new MultiSelectFilter({
+      wrapperId: 'msHourWrapper',
+      btnId: 'msHourBtn',
+      menuId: 'msHourMenu',
+      labelId: 'msHourLabel',
+      allLabel: 'Todas las horas',
+      noneLabel: 'Ninguna hora',
+      unitSingular: 'hora',
+      unitPlural: 'horas'
+    });
+
+    // Inicializar opciones en todos los desplegables multiselección
+    function populateSelects() {
+      msCups.setOptions([
+        { value: 0, label: 'Madrid (ES0022...76MF1P)', shortLabel: 'Madrid' },
+        { value: 1, label: 'Mascaraque (ES0021...5999YY)', shortLabel: 'Mascaraque' }
+      ]);
+
+      const years = [...new Set(ALL_ROWS.map(r => r[7]))].filter(y => y >= 2000).sort((a, b) => b - a);
+      msYear.setOptions(years.map(y => ({ value: y, label: String(y) })));
+
+      msMonth.setOptions(
+        META.meses.map((m, idx) => ({
+          value: idx,
+          label: m.charAt(0).toUpperCase() + m.slice(1)
+        }))
+      );
+
+      msWeekday.setOptions(
+        META.dias.map((d, idx) => ({
+          value: idx,
+          label: d.charAt(0).toUpperCase() + d.slice(1)
+        }))
+      );
+
+      msPeriod.setOptions([
+        { value: 0, label: 'VALLE', badgeClass: 'badge-valle' },
+        { value: 1, label: 'LLANO', badgeClass: 'badge-llano' },
+        { value: 2, label: 'PUNTA', badgeClass: 'badge-punta' }
+      ]);
+
+      const hourOpts = [];
+      for (let h = 1; h <= 24; h++) {
+        hourOpts.push({
+          value: h,
+          label: `Hora ${h} (${String(h - 1).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:00)`,
+          shortLabel: `H${String(h).padStart(2, '0')}`
+        });
       }
+      msHour.setOptions(hourOpts);
     }
-
-    periodCheckAll.addEventListener('change', () => {
-      periodCheckboxes.forEach(cb => cb.checked = periodCheckAll.checked);
-      updatePeriodLabel();
-      applyFilters();
-    });
-
-    periodCheckboxes.forEach(cb => {
-      cb.addEventListener('change', () => {
-        updatePeriodLabel();
-        applyFilters();
-      });
-    });
 
     // Aplicar filtros y calcular acumulados
     function applyFilters() {
-      const cupsVal = document.getElementById('filterCups').value;
-      const yearVal = document.getElementById('filterYear').value;
-      const monthVal = document.getElementById('filterMonth').value;
-      const dayVal = document.getElementById('filterWeekday').value;
-      const selectedPeriods = getSelectedPeriods();
+      const selCups = msCups.getSelectedValues();
+      const selYears = msYear.getSelectedValues();
+      const selMonths = msMonth.getSelectedValues();
+      const selDays = msWeekday.getSelectedValues();
+      const selPeriods = msPeriod.getSelectedValues();
+      const selHours = msHour.getSelectedValues();
+
+      const allCups = msCups.isAllSelected();
+      const allYears = msYear.isAllSelected() || selYears.length === 0 && msYear.options.length === 0;
+      const allMonths = msMonth.isAllSelected();
+      const allDays = msWeekday.isAllSelected();
+      const allPeriods = msPeriod.isAllSelected();
+      const allHours = msHour.isAllSelected();
+
       const dateFrom = document.getElementById('filterDateFrom').value;
       const dateTo = document.getElementById('filterDateTo').value;
-      const hourVal = document.getElementById('filterHour').value;
       const kwhMinStr = document.getElementById('filterKwhMin').value;
       const kwhMaxStr = document.getElementById('filterKwhMax').value;
 
@@ -396,12 +595,12 @@
       const kwhMax = kwhMaxStr !== '' ? parseFloat(kwhMaxStr) : null;
 
       FILTERED_ROWS = ALL_ROWS.filter(r => {
-        if (cupsVal !== 'ALL' && r[0] !== Number(cupsVal)) return false;
-        if (yearVal !== 'ALL' && r[7] !== Number(yearVal)) return false;
-        if (monthVal !== 'ALL' && r[6] !== Number(monthVal)) return false;
-        if (dayVal !== 'ALL' && r[5] !== Number(dayVal)) return false;
-        if (!selectedPeriods.includes(r[8])) return false;
-        if (hourVal !== 'ALL' && r[2] !== Number(hourVal)) return false;
+        if (!allCups && !selCups.includes(r[0])) return false;
+        if (!allYears && !selYears.includes(r[7])) return false;
+        if (!allMonths && !selMonths.includes(r[6])) return false;
+        if (!allDays && !selDays.includes(r[5])) return false;
+        if (!allPeriods && !selPeriods.includes(r[8])) return false;
+        if (!allHours && !selHours.includes(r[2])) return false;
         if (dateFrom && r[1] < dateFrom) return false;
         if (dateTo && r[1] > dateTo) return false;
         if (kwhMin !== null && r[3] < kwhMin) return false;
@@ -458,7 +657,112 @@
       document.getElementById('puntaPct').textContent = `${fmtNum(totKwh ? (perKwh[2] / totKwh) * 100 : 0, 1)}% del consumo`;
 
       renderCharts(perKwh);
+      renderDailyReport();
     }
+
+    function renderDailyReport() {
+      const dayMap = new Map();
+
+      for (let i = 0; i < FILTERED_ROWS.length; i++) {
+        const r = FILTERED_ROWS[i];
+        const fStr = r[1];
+        let entry = dayMap.get(fStr);
+        if (!entry) {
+          entry = {
+            fecha: fStr,
+            diaIdx: r[5],
+            horas: 0,
+            kwh: 0,
+            valle: 0,
+            llano: 0,
+            punta: 0,
+            exp: 0,
+            eur: 0
+          };
+          dayMap.set(fStr, entry);
+        }
+        entry.horas += 1;
+        entry.kwh += r[3];
+        if (r[8] === 0) entry.valle += r[3];
+        else if (r[8] === 1) entry.llano += r[3];
+        else if (r[8] === 2) entry.punta += r[3];
+        entry.exp += r[4];
+        entry.eur += r[9];
+      }
+
+      DAILY_ROWS = Array.from(dayMap.values()).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const over4Count = DAILY_ROWS.filter(d => d.kwh > 4).length;
+      const onlyOver4 = document.getElementById('chkOnlyOver4').checked;
+      const visibleDays = onlyOver4 ? DAILY_ROWS.filter(d => d.kwh > 4) : DAILY_ROWS;
+
+      document.getElementById('dailyAlertCount').textContent = `${over4Count} ${over4Count === 1 ? 'día' : 'días'} > 4 kWh`;
+      if (DAILY_ROWS.length > 0) {
+        const firstD = DAILY_ROWS[0].fecha.split('-').reverse().join('/');
+        const lastD = DAILY_ROWS[DAILY_ROWS.length - 1].fecha.split('-').reverse().join('/');
+        document.getElementById('dailyReportSubtitle').textContent = `${DAILY_ROWS.length} días mostrados (${firstD} al ${lastD}) · Resaltado en rojo consumo diario > 4,00 kWh`;
+      } else {
+        document.getElementById('dailyReportSubtitle').textContent = 'Sin datos para los filtros seleccionados';
+      }
+
+      const tbody = document.getElementById('dailyReportBody');
+      if (!visibleDays.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">No hay días que coincidan con el filtro actual</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = visibleDays.map(d => {
+        const isOver4 = d.kwh > 4;
+        const fechaEsp = d.fecha.split('-').reverse().join('/');
+        const diaName = META.dias[d.diaIdx] || '';
+        const rowClass = isOver4 ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-950' : 'hover:bg-slate-50 text-slate-700';
+        const kwhClass = isOver4 ? 'text-rose-700 font-extrabold' : 'text-slate-800 font-semibold';
+        const badgeHtml = isOver4
+          ? '<span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">⚠ &gt; 4 kWh</span>'
+          : '<span class="bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded">Normal</span>';
+
+        return `
+          <tr class="${rowClass} transition">
+            <td class="py-2 px-3 font-mono font-semibold">${fechaEsp}</td>
+            <td class="py-2 px-3 capitalize">${diaName}</td>
+            <td class="py-2 px-3 text-center">${d.horas} h</td>
+            <td class="py-2 px-3 text-right font-mono ${kwhClass}">${fmtNum(d.kwh, 3)}</td>
+            <td class="py-2 px-3 text-right font-mono text-emerald-700">${d.valle > 0 ? fmtNum(d.valle, 3) : '—'}</td>
+            <td class="py-2 px-3 text-right font-mono text-amber-700">${d.llano > 0 ? fmtNum(d.llano, 3) : '—'}</td>
+            <td class="py-2 px-3 text-right font-mono text-rose-700">${d.punta > 0 ? fmtNum(d.punta, 3) : '—'}</td>
+            <td class="py-2 px-3 text-right font-mono text-emerald-700">${d.exp > 0 ? fmtNum(d.exp, 3) : '—'}</td>
+            <td class="py-2 px-3 text-right font-mono">${fmtNum(d.eur, 2)} €</td>
+            <td class="py-2 px-3 text-center">${badgeHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('chkOnlyOver4').addEventListener('change', renderDailyReport);
+
+    document.getElementById('btnExportDailyCSV').addEventListener('click', () => {
+      const headers = ['Fecha', 'Dia_Semana', 'Horas_Filtradas', 'Consumo_Diario_KWh', 'Valle_KWh', 'Llano_KWh', 'Punta_KWh', 'Excedentes_FV_KWh', 'Importe_Euros', 'Supera_4_KWh'];
+      const lines = [headers.join(';')];
+      for (const d of DAILY_ROWS) {
+        lines.push([
+          d.fecha.split('-').reverse().join('/'),
+          META.dias[d.diaIdx],
+          d.horas,
+          d.kwh.toFixed(3).replace('.', ','),
+          d.valle.toFixed(3).replace('.', ','),
+          d.llano.toFixed(3).replace('.', ','),
+          d.punta.toFixed(3).replace('.', ','),
+          d.exp.toFixed(3).replace('.', ','),
+          d.eur.toFixed(2).replace('.', ','),
+          d.kwh > 4 ? 'SI' : 'NO'
+        ].join(';'));
+      }
+      const blob = new Blob(["﻿" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reporte_diario_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
 
     function renderCharts(perKwh) {
       const ctxP = document.getElementById('periodChart').getContext('2d');
@@ -597,7 +901,7 @@
       document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
     }
 
-    // Exportar CSV filtrado (corregido salto de línea)
+    // Exportar CSV filtrado
     document.getElementById('btnExportCSV').addEventListener('click', () => {
       const headers = ['Instalacion', 'CUPS', 'Fecha', 'Hora', 'Dia_Semana', 'Mes', 'Anio', 'Periodo', 'Consumo_KWh', 'Excedentes_KWh', 'Euros'];
       const lines = [headers.join(';')];
@@ -679,25 +983,23 @@
       return parsed;
     }
 
-    // Eventos de filtros
-    ['filterCups', 'filterYear', 'filterMonth', 'filterWeekday', 'filterDateFrom', 'filterDateTo', 'filterHour', 'filterKwhMin', 'filterKwhMax'].forEach(id => {
+    // Eventos de filtros de fecha y consumo
+    ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => {
       document.getElementById(id).addEventListener('input', applyFilters);
     });
     document.getElementById('chartGrouping').addEventListener('change', () => updateKPIsAndCharts());
 
     document.getElementById('btnResetFilters').addEventListener('click', () => {
-      ['filterCups', 'filterYear', 'filterMonth', 'filterWeekday', 'filterHour'].forEach(id => document.getElementById(id).value = 'ALL');
+      [msCups, msYear, msMonth, msWeekday, msPeriod, msHour].forEach(ms => ms.selectAll());
       ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => document.getElementById(id).value = '');
-      periodCheckboxes.forEach(cb => cb.checked = true);
-      updatePeriodLabel();
       applyFilters();
     });
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = btn.dataset.preset;
-        document.getElementById('filterYear').value = 'ALL';
-        document.getElementById('filterMonth').value = 'ALL';
+        msYear.selectAll();
+        msMonth.selectAll();
         const maxD = ALL_ROWS.reduce((m, r) => r[1] > m ? r[1] : m, '2026-12-11');
         if (p === '7d' || p === '30d') {
           const days = p === '7d' ? 7 : 30;
@@ -716,7 +1018,7 @@
     document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
     document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
 
-    // Carga automática directa desde los Excel del repositorio (con respaldo a data.json si existe)
+    // Carga automática directa desde los Excel del repositorio
     async function loadExcelFromRepo(filename) {
       const res = await fetch(filename);
       if (!res.ok) throw new Error(`No encontrado: ${filename}`);
@@ -726,7 +1028,6 @@
 
     async function init() {
       populateSelects();
-      updatePeriodLabel();
 
       try {
         document.getElementById('subtitleStatus').textContent = 'Cargando WEBCONSUMOMadrid.xlsx y WEBCONSUMOMASCARAQUE.xlsx desde el repositorio...';
