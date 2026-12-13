@@ -6,6 +6,7 @@
   <title>Monitor de Consumo Eléctrico — Madrid & Mascaraque</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; }
     .card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
@@ -39,10 +40,10 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Aviso si no carga data.json -->
+    <!-- Aviso de error/ayuda si no carga automáticamente -->
     <div id="alertBanner" class="hidden card p-4 border-l-4 border-l-amber-500 bg-amber-50 text-amber-900 text-xs space-y-1">
-      <p class="font-bold" id="alertTitle">No se pudo cargar data.json desde el repositorio</p>
-      <p id="alertMsg">Comprueba que <code>data.json</code> está en la misma carpeta del repositorio y que la web se abre desde el servidor / GitHub Pages (no desde <code>file://</code>).</p>
+      <p class="font-bold" id="alertTitle">No se pudieron leer los archivos Excel desde el repositorio</p>
+      <p id="alertMsg">Comprueba que <code>WEBCONSUMOMadrid.xlsx</code> y <code>WEBCONSUMOMASCARAQUE.xlsx</code> están en la misma carpeta del repositorio y que la web se abre desde el servidor / GitHub Pages (no desde <code>file://</code>).</p>
     </div>
 
     <!-- Panel de Filtros -->
@@ -330,6 +331,7 @@
   </main>
 
   <script>
+    // Metadatos por defecto
     const DEFAULT_META = {
       cups: ['ES0022000008159776MF1P', 'ES0021000007385999YY'],
       inst: ['Madrid', 'Mascaraque'],
@@ -351,6 +353,7 @@
 
     const fmtNum = (n, dec = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
+    // Clase reutilizable para desplegables con selección múltiple
     class MultiSelectFilter {
       constructor({ wrapperId, btnId, menuId, labelId, allLabel, noneLabel, unitSingular, unitPlural }) {
         this.wrapper = document.getElementById(wrapperId);
@@ -372,6 +375,7 @@
       }
 
       setOptions(options) {
+        // options: [{ value: number, label: string, shortLabel?: string, badgeClass?: string }]
         this.options = options;
         let html = `
           <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700 border-b border-slate-100 pb-1.5 sticky top-0 bg-white">
@@ -451,51 +455,110 @@
       }
     }
 
+    // Cerrar menús multiselección al hacer clic fuera
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.ms-wrapper')) {
         document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
       }
     });
 
+    // Instanciar los 6 filtros multiselección
     const msCups = new MultiSelectFilter({
-      wrapperId: 'msCupsWrapper', btnId: 'msCupsBtn', menuId: 'msCupsMenu', labelId: 'msCupsLabel',
-      allLabel: 'Todas las instalaciones', noneLabel: 'Ninguna instalación', unitSingular: 'instalación', unitPlural: 'instalaciones'
-    });
-    const msYear = new MultiSelectFilter({
-      wrapperId: 'msYearWrapper', btnId: 'msYearBtn', menuId: 'msYearMenu', labelId: 'msYearLabel',
-      allLabel: 'Todos los años', noneLabel: 'Ningún año', unitSingular: 'año', unitPlural: 'años'
-    });
-    const msMonth = new MultiSelectFilter({
-      wrapperId: 'msMonthWrapper', btnId: 'msMonthBtn', menuId: 'msMonthMenu', labelId: 'msMonthLabel',
-      allLabel: 'Todos los meses', noneLabel: 'Ningún mes', unitSingular: 'mes', unitPlural: 'meses'
-    });
-    const msWeekday = new MultiSelectFilter({
-      wrapperId: 'msWeekdayWrapper', btnId: 'msWeekdayBtn', menuId: 'msWeekdayMenu', labelId: 'msWeekdayLabel',
-      allLabel: 'Todos los días', noneLabel: 'Ningún día', unitSingular: 'día', unitPlural: 'días'
-    });
-    const msPeriod = new MultiSelectFilter({
-      wrapperId: 'msPeriodWrapper', btnId: 'msPeriodBtn', menuId: 'msPeriodMenu', labelId: 'msPeriodLabel',
-      allLabel: 'Todos (VALLE, LLANO, PUNTA)', noneLabel: 'Ningún periodo', unitSingular: 'periodo', unitPlural: 'periodos'
-    });
-    const msHour = new MultiSelectFilter({
-      wrapperId: 'msHourWrapper', btnId: 'msHourBtn', menuId: 'msHourMenu', labelId: 'msHourLabel',
-      allLabel: 'Todas las horas', noneLabel: 'Ninguna hora', unitSingular: 'hora', unitPlural: 'horas'
+      wrapperId: 'msCupsWrapper',
+      btnId: 'msCupsBtn',
+      menuId: 'msCupsMenu',
+      labelId: 'msCupsLabel',
+      allLabel: 'Todas las instalaciones',
+      noneLabel: 'Ninguna instalación',
+      unitSingular: 'instalación',
+      unitPlural: 'instalaciones'
     });
 
+    const msYear = new MultiSelectFilter({
+      wrapperId: 'msYearWrapper',
+      btnId: 'msYearBtn',
+      menuId: 'msYearMenu',
+      labelId: 'msYearLabel',
+      allLabel: 'Todos los años',
+      noneLabel: 'Ningún año',
+      unitSingular: 'año',
+      unitPlural: 'años'
+    });
+
+    const msMonth = new MultiSelectFilter({
+      wrapperId: 'msMonthWrapper',
+      btnId: 'msMonthBtn',
+      menuId: 'msMonthMenu',
+      labelId: 'msMonthLabel',
+      allLabel: 'Todos los meses',
+      noneLabel: 'Ningún mes',
+      unitSingular: 'mes',
+      unitPlural: 'meses'
+    });
+
+    const msWeekday = new MultiSelectFilter({
+      wrapperId: 'msWeekdayWrapper',
+      btnId: 'msWeekdayBtn',
+      menuId: 'msWeekdayMenu',
+      labelId: 'msWeekdayLabel',
+      allLabel: 'Todos los días',
+      noneLabel: 'Ningún día',
+      unitSingular: 'día',
+      unitPlural: 'días'
+    });
+
+    const msPeriod = new MultiSelectFilter({
+      wrapperId: 'msPeriodWrapper',
+      btnId: 'msPeriodBtn',
+      menuId: 'msPeriodMenu',
+      labelId: 'msPeriodLabel',
+      allLabel: 'Todos (VALLE, LLANO, PUNTA)',
+      noneLabel: 'Ningún periodo',
+      unitSingular: 'periodo',
+      unitPlural: 'periodos'
+    });
+
+    const msHour = new MultiSelectFilter({
+      wrapperId: 'msHourWrapper',
+      btnId: 'msHourBtn',
+      menuId: 'msHourMenu',
+      labelId: 'msHourLabel',
+      allLabel: 'Todas las horas',
+      noneLabel: 'Ninguna hora',
+      unitSingular: 'hora',
+      unitPlural: 'horas'
+    });
+
+    // Inicializar opciones en todos los desplegables multiselección
     function populateSelects() {
       msCups.setOptions([
         { value: 0, label: 'Madrid (ES0022...76MF1P)', shortLabel: 'Madrid' },
         { value: 1, label: 'Mascaraque (ES0021...5999YY)', shortLabel: 'Mascaraque' }
       ]);
+
       const years = [...new Set(ALL_ROWS.map(r => r[7]))].filter(y => y >= 2000).sort((a, b) => b - a);
       msYear.setOptions(years.map(y => ({ value: y, label: String(y) })));
-      msMonth.setOptions(META.meses.map((m, idx) => ({ value: idx, label: m.charAt(0).toUpperCase() + m.slice(1) })));
-      msWeekday.setOptions(META.dias.map((d, idx) => ({ value: idx, label: d.charAt(0).toUpperCase() + d.slice(1) })));
+
+      msMonth.setOptions(
+        META.meses.map((m, idx) => ({
+          value: idx,
+          label: m.charAt(0).toUpperCase() + m.slice(1)
+        }))
+      );
+
+      msWeekday.setOptions(
+        META.dias.map((d, idx) => ({
+          value: idx,
+          label: d.charAt(0).toUpperCase() + d.slice(1)
+        }))
+      );
+
       msPeriod.setOptions([
         { value: 0, label: 'VALLE', badgeClass: 'badge-valle' },
         { value: 1, label: 'LLANO', badgeClass: 'badge-llano' },
         { value: 2, label: 'PUNTA', badgeClass: 'badge-punta' }
       ]);
+
       const hourOpts = [];
       for (let h = 1; h <= 24; h++) {
         hourOpts.push({
@@ -507,6 +570,7 @@
       msHour.setOptions(hourOpts);
     }
 
+    // Aplicar filtros y calcular acumulados
     function applyFilters() {
       const selCups = msCups.getSelectedValues();
       const selYears = msYear.getSelectedValues();
@@ -516,7 +580,7 @@
       const selHours = msHour.getSelectedValues();
 
       const allCups = msCups.isAllSelected();
-      const allYears = msYear.isAllSelected() || (selYears.length === 0 && msYear.options.length === 0);
+      const allYears = msYear.isAllSelected() || selYears.length === 0 && msYear.options.length === 0;
       const allMonths = msMonth.isAllSelected();
       const allDays = msWeekday.isAllSelected();
       const allPeriods = msPeriod.isAllSelected();
@@ -579,6 +643,7 @@
       document.getElementById('kpiRegistros').textContent = count.toLocaleString('es-ES');
       document.getElementById('kpiRangoFechas').textContent = count ? `${minDate} → ${maxDate}` : 'Sin registros en el filtro';
 
+      // Periodos
       document.getElementById('valleKwh').textContent = `${fmtNum(perKwh[0], 2)} kWh`;
       document.getElementById('valleEur').textContent = `${fmtNum(perEur[0], 2)} €`;
       document.getElementById('vallePct').textContent = `${fmtNum(totKwh ? (perKwh[0] / totKwh) * 100 : 0, 1)}% del consumo`;
@@ -597,12 +662,23 @@
 
     function renderDailyReport() {
       const dayMap = new Map();
+
       for (let i = 0; i < FILTERED_ROWS.length; i++) {
         const r = FILTERED_ROWS[i];
         const fStr = r[1];
         let entry = dayMap.get(fStr);
         if (!entry) {
-          entry = { fecha: fStr, diaIdx: r[5], horas: 0, kwh: 0, valle: 0, llano: 0, punta: 0, exp: 0, eur: 0 };
+          entry = {
+            fecha: fStr,
+            diaIdx: r[5],
+            horas: 0,
+            kwh: 0,
+            valle: 0,
+            llano: 0,
+            punta: 0,
+            exp: 0,
+            eur: 0
+          };
           dayMap.set(fStr, entry);
         }
         entry.horas += 1;
@@ -680,8 +756,7 @@
           d.kwh > 4 ? 'SI' : 'NO'
         ].join(';'));
       }
-      const blob = new Blob(["﻿" + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(["﻿" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -702,7 +777,11 @@
             borderWidth: 2
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
       });
 
       let mode = document.getElementById('chartGrouping').value;
@@ -752,15 +831,27 @@
         data: {
           labels,
           datasets: [
-            { label: 'Consumo Red (kWh)', data: dataKwh, backgroundColor: 'rgba(59, 130, 246, 0.8)', borderRadius: 4 },
-            { label: 'Excedentes FV (kWh)', data: dataExp, backgroundColor: 'rgba(16, 185, 129, 0.8)', borderRadius: 4 }
+            {
+              label: 'Consumo Red (kWh)',
+              data: dataKwh,
+              backgroundColor: 'rgba(59, 130, 246, 0.8)',
+              borderRadius: 4
+            },
+            {
+              label: 'Excedentes FV (kWh)',
+              data: dataExp,
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 4
+            }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          scales: { y: { beginAtZero: true, title: { display: true, text: 'kWh' } } }
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'kWh' } }
+          }
         }
       });
     }
@@ -774,6 +865,7 @@
       const start = (currentPage - 1) * PAGE_SIZE;
       const end = Math.min(start + PAGE_SIZE, total);
       const slice = FILTERED_ROWS.slice(start, end);
+
       const badgeClasses = ['badge-valle', 'badge-llano', 'badge-punta'];
 
       tbody.innerHTML = slice.map(r => {
@@ -809,17 +901,26 @@
       document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
     }
 
+    // Exportar CSV filtrado
     document.getElementById('btnExportCSV').addEventListener('click', () => {
       const headers = ['Instalacion', 'CUPS', 'Fecha', 'Hora', 'Dia_Semana', 'Mes', 'Anio', 'Periodo', 'Consumo_KWh', 'Excedentes_KWh', 'Euros'];
       const lines = [headers.join(';')];
       for (const r of FILTERED_ROWS) {
         lines.push([
-          META.inst[r[0]], META.cups[r[0]], r[1], r[2], META.dias[r[5]], META.meses[r[6]], r[7], META.periodos[r[8]],
-          String(r[3]).replace('.', ','), String(r[4]).replace('.', ','), String(r[9]).replace('.', ',')
+          META.inst[r[0]],
+          META.cups[r[0]],
+          r[1],
+          r[2],
+          META.dias[r[5]],
+          META.meses[r[6]],
+          r[7],
+          META.periodos[r[8]],
+          String(r[3]).replace('.', ','),
+          String(r[4]).replace('.', ','),
+          String(r[9]).replace('.', ',')
         ].join(';'));
       }
-      const blob = new Blob(["﻿" + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(["﻿" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -827,6 +928,62 @@
       a.click();
     });
 
+    // Función compartida para parsear un ArrayBuffer de archivo Excel (.xlsx)
+    function parseExcelBuffer(buf) {
+      const mesMap = Object.fromEntries(META.meses.map((m, i) => [m, i]));
+      const diaMap = Object.fromEntries(META.dias.map((d, i) => [d, i]));
+      const perMap = Object.fromEntries(META.periodos.map((p, i) => [p, i]));
+
+      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(ws, { defval: null });
+      const parsed = [];
+
+      for (const row of json) {
+        if (!row['CUPS'] || !row['Fecha']) continue;
+        const isMascaraque = String(row['CUPS']).includes('7385999') || ('Exportación FV' in row);
+        const instIdx = isMascaraque ? 1 : 0;
+
+        let fStr = '';
+        if (row['Fecha'] instanceof Date && !isNaN(row['Fecha'])) {
+          const d = row['Fecha'];
+          fStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        } else {
+          const rawF = String(row['Fecha']).trim();
+          const parts = rawF.split('/');
+          fStr = parts.length === 3 ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}` : rawF.slice(0, 10);
+        }
+
+        let hNum = 1;
+        if (row['Hora'] instanceof Date && !isNaN(row['Hora'])) {
+          hNum = row['Hora'].getHours() === 0 ? 24 : row['Hora'].getHours();
+        } else if (typeof row['Hora'] === 'string' && row['Hora'].includes(':')) {
+          const hh = parseInt(row['Hora'].split(':')[0], 10);
+          hNum = hh === 0 ? 24 : hh;
+        } else {
+          hNum = Number(row['Hora']) || 1;
+        }
+
+        const kwh = Number(row['Consumo_KWh']) || 0;
+        const exp = isMascaraque ? (Number(row['Exportación FV']) || 0) : 0;
+        const diaIdx = diaMap[String(row['Día de la Semana'] || '').trim().toLowerCase()] ?? 0;
+        const mesIdx = mesMap[String(row['Mes'] || '').trim().toLowerCase()] ?? 0;
+        const anio = Number(row['Año']) || Number(fStr.slice(0, 4));
+        const perStr = String(row['Periodo'] || '').trim().toUpperCase();
+        let perIdx = perMap[perStr];
+        if (perIdx === undefined) {
+          if (diaIdx >= 5 || (hNum >= 1 && hNum <= 8)) perIdx = 0;
+          else if ([9, 10, 15, 16, 17, 18, 23, 24].includes(hNum)) perIdx = 1;
+          else perIdx = 2;
+        }
+        const eur = Number(row['Gasto luz sin IVA'] ?? row['Gasto luz con IVA'] ?? 0) || 0;
+
+        parsed.push([instIdx, fStr, hNum, kwh, exp, diaIdx, mesIdx, anio, perIdx, eur]);
+      }
+      return parsed;
+    }
+
+    // Eventos de filtros de fecha y consumo
     ['filterDateFrom', 'filterDateTo', 'filterKwhMin', 'filterKwhMax'].forEach(id => {
       document.getElementById(id).addEventListener('input', applyFilters);
     });
@@ -861,27 +1018,48 @@
     document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderTable(); } });
     document.getElementById('btnNextPage').addEventListener('click', () => { currentPage++; renderTable(); });
 
+    // Carga automática directa desde los Excel del repositorio
+    async function loadExcelFromRepo(filename) {
+      const res = await fetch(filename);
+      if (!res.ok) throw new Error(`No encontrado: ${filename}`);
+      const buf = await res.arrayBuffer();
+      return parseExcelBuffer(buf);
+    }
+
     async function init() {
       populateSelects();
+
       try {
-        document.getElementById('subtitleStatus').textContent = 'Cargando data.json desde el repositorio...';
-        const res = await fetch('data.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('No se pudo obtener data.json');
-        const json = await res.json();
-        if (json.meta) META = { ...DEFAULT_META, ...json.meta };
-        ALL_ROWS = Array.isArray(json.rows) ? json.rows : [];
-        if (ALL_ROWS.length > 0) {
+        document.getElementById('subtitleStatus').textContent = 'Cargando WEBCONSUMOMadrid.xlsx y WEBCONSUMOMASCARAQUE.xlsx desde el repositorio...';
+        const results = await Promise.allSettled([
+          loadExcelFromRepo('WEBCONSUMOMadrid.xlsx'),
+          loadExcelFromRepo('WEBCONSUMOMASCARAQUE.xlsx')
+        ]);
+
+        let loadedRows = [];
+        const loadedFiles = [];
+        if (results[0].status === 'fulfilled') {
+          loadedRows = loadedRows.concat(results[0].value);
+          loadedFiles.push('Madrid');
+        }
+        if (results[1].status === 'fulfilled') {
+          loadedRows = loadedRows.concat(results[1].value);
+          loadedFiles.push('Mascaraque');
+        }
+
+        if (loadedRows.length > 0) {
+          ALL_ROWS = loadedRows;
           document.getElementById('alertBanner').classList.add('hidden');
-          const updText = META.updated ? ` · Actualizado: ${META.updated}` : '';
-          document.getElementById('subtitleStatus').textContent = `${ALL_ROWS.length.toLocaleString('es-ES')} registros cargados desde data.json${updText}`;
+          document.getElementById('subtitleStatus').textContent = `${ALL_ROWS.length.toLocaleString('es-ES')} registros desde repositorio (${loadedFiles.join(' + ')})`;
           populateSelects();
           applyFilters();
           return;
         }
-        throw new Error('data.json no contiene filas válidas.');
+
+        throw new Error('No se pudieron leer los archivos Excel del repositorio.');
       } catch (err) {
         console.error(err);
-        document.getElementById('subtitleStatus').textContent = 'Error cargando data.json desde el repositorio';
+        document.getElementById('subtitleStatus').textContent = 'Error leyendo los Excel del repositorio';
         document.getElementById('alertBanner').classList.remove('hidden');
       }
     }
